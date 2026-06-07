@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Percentage Solver</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        .solver-container {
+            transition: all 0.5s ease-in-out;
+        }
+        .solve-button {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .solve-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+        }
+        .solve-button:active {
+            transform: scale(0.98);
+        }
+        .type-button {
+            transition: all 0.3s ease;
+        }
+        .type-button.active {
+            color: #f97316;
+            border-color: #f97316;
+        }
+        .type-button:hover {
+            color: #f97316;
+        }
+        .form-content {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            opacity: 0;
+            transform: translateY(20px);
+            display: none;
+        }
+        .form-content.active {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-xl mx-auto p-8 bg-gray-800 rounded-3xl shadow-2xl solver-container">
+        <h1 class="text-4xl font-bold text-center mb-6">Percentage Solver</h1>
+        
+        <div class="flex flex-col sm:flex-row justify-center mb-6 border-b border-gray-700 space-y-2 sm:space-y-0">
+            <button class="type-button active flex-1 text-center py-3 text-lg font-semibold border-b-2 border-transparent" data-type="type1">What is X% of Y?</button>
+            <button class="type-button flex-1 text-center py-3 text-lg font-semibold border-b-2 border-transparent" data-type="type2">X is what % of Y?</button>
+            <button class="type-button flex-1 text-center py-3 text-lg font-semibold border-b-2 border-transparent" data-type="type3">X is Y% of what?</button>
+        </div>
+
+        <div id="type1-form" class="form-content active">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <label for="type1-x" class="text-lg">X:</label>
+                    <input type="number" id="type1-x" placeholder="Enter percentage" class="bg-gray-700 p-2 rounded-lg w-1/2 focus:outline-none">
+                </div>
+                <div class="flex items-center justify-between">
+                    <label for="type1-y" class="text-lg">Y:</label>
+                    <input type="number" id="type1-y" placeholder="Enter number" class="bg-gray-700 p-2 rounded-lg w-1/2 focus:outline-none">
+                </div>
+            </div>
+        </div>
+
+        <div id="type2-form" class="form-content">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <label for="type2-x" class="text-lg">X:</label>
+                    <input type="number" id="type2-x" placeholder="Enter number" class="bg-gray-700 p-2 rounded-lg w-1/2 focus:outline-none">
+                </div>
+                <div class="flex items-center justify-between">
+                    <label for="type2-y" class="text-lg">Y:</label>
+                    <input type="number" id="type2-y" placeholder="Enter total" class="bg-gray-700 p-2 rounded-lg w-1/2 focus:outline-none">
+                </div>
+            </div>
+        </div>
+        
+        <div id="type3-form" class="form-content">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <label for="type3-x" class="text-lg">X:</label>
+                    <input type="number" id="type3-x" placeholder="Enter number" class="bg-gray-700 p-2 rounded-lg w-1/2 focus:outline-none">
+                </div>
+                <div class="flex items-center justify-between">
+                    <label for="type3-y" class="text-lg">Y%:</label>
+                    <input type="number" id="type3-y" placeholder="Enter percentage" class="bg-gray-700 p-2 rounded-lg w-1/2 focus:outline-none">
+                </div>
+            </div>
+        </div>
+        
+        <button id="solve-button" class="solve-button w-full mt-6 py-3 bg-orange-500 text-white font-bold text-lg rounded-xl shadow-lg">Solve</button>
+        
+        <div id="result-display" class="mt-8 text-center text-2xl font-bold p-6 bg-gray-900 rounded-xl shadow-inner min-h-[80px]">
+            Result:
+        </div>
+    </div>
+
+    <script>
+        const typeButtons = document.querySelectorAll('.type-button');
+        const formContents = document.querySelectorAll('.form-content');
+        const solveButton = document.getElementById('solve-button');
+        const resultDisplay = document.getElementById('result-display');
+        let currentType = 'type1';
+
+        const updateForm = (type) => {
+            currentType = type;
+            formContents.forEach(form => form.classList.remove('active'));
+            document.getElementById(`${type}-form`).classList.add('active');
+        };
+
+        const solvePercentage = () => {
+            resultDisplay.textContent = 'Result: ';
+            let x, y, result;
+
+            switch(currentType) {
+                case 'type1':
+                    x = parseFloat(document.getElementById('type1-x').value);
+                    y = parseFloat(document.getElementById('type1-y').value);
+                    if (isNaN(x) || isNaN(y)) {
+                        resultDisplay.textContent = 'Result: Invalid input.';
+                        return;
+                    }
+                    result = (x / 100) * y;
+                    resultDisplay.textContent = `Result: ${result.toFixed(2)}`;
+                    break;
+                case 'type2':
+                    x = parseFloat(document.getElementById('type2-x').value);
+                    y = parseFloat(document.getElementById('type2-y').value);
+                    if (isNaN(x) || isNaN(y) || y === 0) {
+                        resultDisplay.textContent = 'Result: Invalid input.';
+                        return;
+                    }
+                    result = (x / y) * 100;
+                    resultDisplay.textContent = `Result: ${result.toFixed(2)}%`;
+                    break;
+                case 'type3':
+                    x = parseFloat(document.getElementById('type3-x').value);
+                    y = parseFloat(document.getElementById('type3-y').value);
+                    if (isNaN(x) || isNaN(y) || y === 0) {
+                        resultDisplay.textContent = 'Result: Invalid input.';
+                        return;
+                    }
+                    result = (x / y) * 100;
+                    resultDisplay.textContent = `Result: ${result.toFixed(2)}`;
+                    break;
+            }
+        };
+
+        typeButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                typeButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                updateForm(button.dataset.type);
+            });
+        });
+
+        solveButton.addEventListener('click', solvePercentage);
+    </script>
+</body>
+</html>
